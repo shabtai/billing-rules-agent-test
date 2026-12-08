@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>חוקי חיוב נסתרים</title>
-<meta name="description" content="סוכן AI קיבל שנה של חיובי בית חולים בלי החוזה: הוא בנה מחדש 201 מתוך 208 בדיקות חוקים בלי אף חוק שגוי, ומצא את כל 80 הטעויות שנשתלו.">
+<meta name="description" content="סוכן AI חזק פספס 3 מתוך 5 חוקי חיוב נסתרים וסימן 73 חיובים תקינים כטעויות. לכן צריך קודם לחלץ את החוקים.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
 :root {
   --bg: #f6f8f8; --panel: #ffffff; --fg: #15232a; --muted: #5a6b72; --line: #d9e1e3;
-  --accent: #0d6a6e; --accent-soft: #dcefef; --ok: #2d7a3e; --warn: #a1620b; --warn-soft: #fbefdc;
+  --accent: #0d6a6e; --accent-soft: #dcefef; --bad: #b3361f; --bad-soft: #fbe5e0;
   --sans: "Heebo", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) { :root {
   --bg: #0f1719; --panel: #162125; --fg: #e3ecee; --muted: #93a6ac; --line: #2a3a3f;
-  --accent: #5cc3c3; --accent-soft: #173a3c; --ok: #6cc985; --warn: #e0a54a; --warn-soft: #3a2c15; color-scheme: dark } }
+  --accent: #5cc3c3; --accent-soft: #173a3c; --bad: #ef8a74; --bad-soft: #3d1f19; color-scheme: dark } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.7 var(--sans); }
 main { max-width: 760px; margin: 0 auto; padding-block: 48px 64px;
@@ -24,125 +24,102 @@ main { max-width: 760px; margin: 0 auto; padding-block: 48px 64px;
   display: grid; gap: 40px; }
 h1, h2 { text-wrap: balance; line-height: 1.25; margin: 0; }
 h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); font-weight: 700; }
-h2 { font-size: 1.35rem; font-weight: 600; }
+h2 { font-size: 1.3rem; font-weight: 600; }
 p { margin: 0; max-width: 65ch; }
-section, header { display: grid; gap: 14px; }
-.eyebrow { font-weight: 600; font-size: 0.85rem; color: var(--accent); }
+section { display: grid; gap: 14px; }
+.eyebrow { font-weight: 600; font-size: 0.8rem; letter-spacing: 0.04em; color: var(--accent); }
 .lead { font-size: 1.15rem; }
 .muted { color: var(--muted); }
 .num { font-family: var(--mono); font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-.fact { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; display: grid; gap: 4px; }
-.fact b { font: 600 1.6rem/1.1 var(--mono); font-variant-numeric: tabular-nums; direction: ltr; text-align: right; }
-.fact span { font-size: 0.9rem; color: var(--muted); }
 .big { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
-.big .fact { border-color: var(--accent); }
-.big .fact b { font-size: 2.2rem; color: var(--accent); }
+.fact { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; display: grid; gap: 4px; }
+.fact b { font: 600 2.2rem/1.1 var(--mono); font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; justify-self: start; }
+.fact span { font-size: 0.9rem; color: var(--muted); }
+.fact.bad { border-color: var(--bad); } .fact.bad b { color: var(--bad); }
+.fact.ok b { color: var(--accent); }
 .ledger { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px 18px; overflow-x: auto; }
-.ledger table { width: 100%; border-collapse: collapse; min-width: 480px; }
-.ledger th, .ledger td { text-align: right; padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.ledger table { width: 100%; border-collapse: collapse; min-width: 560px; }
+.ledger th, .ledger td { text-align: right; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .ledger tr:last-child td { border-bottom: 0; }
 .ledger th { font-weight: 600; font-size: 0.8rem; color: var(--muted); }
-.ledger td.num { white-space: nowrap; }
-.bar { height: 8px; border-radius: 4px; background: var(--line); width: 140px; overflow: hidden; }
-.bar i { display: block; height: 100%; background: var(--ok); }
-.bar i.part { background: var(--warn); }
-.ex { font-size: 0.86rem; color: var(--muted); }
+.ledger td.num { white-space: nowrap; text-align: left; }
+.ex { font-size: 0.88rem; color: var(--muted); }
+.tag { font-weight: 600; font-size: 0.8rem; padding: 2px 8px; border-radius: 4px; white-space: nowrap; }
+.tag.no { background: var(--bad-soft); color: var(--bad); }
+.tag.yes { background: var(--accent-soft); color: var(--accent); }
 ul { margin: 0; padding-right: 1.2em; padding-left: 0; display: grid; gap: 8px; max-width: 65ch; }
-.note { background: var(--warn-soft); border-right: 3px solid var(--warn); padding: 14px 16px; border-radius: 6px 0 0 6px; display: grid; gap: 8px; }
-.rule { background: var(--accent-soft); padding: 2px 6px; border-radius: 4px; }
+.note { background: var(--bad-soft); border-right: 3px solid var(--bad); padding: 14px 16px; border-radius: 6px 0 0 6px; display: grid; gap: 8px; }
+.offer { background: var(--panel); border: 1px solid var(--accent); border-radius: 6px; padding: 18px 20px; display: grid; gap: 12px; }
 footer { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
-@media (max-width: 480px) { .bar { width: 80px; } }
 </style>
 </head>
 <body>
 <main>
-<header>
-  <div class="eyebrow">ניסוי סוכן · חיובי בית חולים · דצמבר 2026</div>
-  <h1>מציאת טעויות בחיובי בית חולים</h1>
-  <p class="lead">חיוב הוא שגוי רק ביחס לחוק: מחיר בחוזה, הנחה, חבילה, אישור. בבית חולים החוקים האלה נמצאים בחוזים, במחירונים ובהרגלי עבודה, לא בטבלאות החיוב. לכן החלק הקשה בסוכן שמחפש טעויות הוא לא לקרוא שורות. הוא להבין מה נחשב "נכון".</p>
-  <p class="muted">בנינו מאגר חיובים קטן שהחוקים מוטמעים בתוכו, נתנו אותו לסוכן AI חזק, ומדדנו שני דברים: כמה חוקים הוא בנה מחדש, וכמה טעויות הוא מצא.</p>
+<header style="display:grid; gap:14px">
+  <div class="eyebrow">חיובי בית חולים · מבחן סוכן · דצמבר 2026</div>
+  <h1>מציאת טעויות בחיובי בית חולים מתחילה בחוקים</h1>
+  <p class="lead">חיוב שגוי רק ביחס לחוק. הרבה מהחוקים שלכם לא כתובים באף טבלת חיוב: מדרגת כמות, תעריף סוף שבוע, תקופת חסד שקופה מקבלת. סוכן שלא מכיר את החוקים האלה מפספס טעויות אמיתיות ומסמן חיובים תקינים.</p>
+  <p class="muted">בדקנו את זה. בנינו שנה של חיובי בית חולים סינתטיים עם חוקים נסתרים, ונתנו אותה לאחד מסוכני ה-AI החזקים ביותר, עם הוראה אחת: מצא את טעויות החיוב.</p>
 </header>
 
 <section>
-  <div class="eyebrow">הניסוי</div>
-  <h2>שנה של חיובים, בלי החוזה</h2>
-  <p>בית חולים פרטי (סינתטי) מחייב ארבע קופות חולים. כל שירות צריך טופס 17 (אישור הקופה). הסוכן קיבל ארבע טבלאות, ולא שום דבר אחר:</p>
-  <div class="facts">
-    <div class="fact"><b>962</b><span>שירותים שבוצעו</span></div>
-    <div class="fact"><b>890</b><span>טפסי 17</span></div>
-    <div class="fact"><b>899</b><span>תביעות לקופות</span></div>
-    <div class="fact"><b>899</b><span>תשלומים מהקופות</span></div>
-  </div>
-  <p>טבלת החוזים, מילון הנתונים ורשימת הטעויות הוסתרו. את החוקים אפשר לראות רק מתוך התנהגות הנתונים. כמה דוגמאות:</p>
-  <ul>
-    <li><span class="rule">MRI ברך, CT בטן וקולונוסקופיה עולים ב-6% ב-1 ביולי 2025</span>, בכל הקופות.</li>
-    <li><span class="rule">כללית מקבלת 4% הנחה על שתי בדיקות ה-CT</span>; מכבי 3% על MRI ברך; לאומית 5% על קולונוסקופיה.</li>
-    <li><span class="rule">ניתוח קטרקט הוא חבילה ב-7,450 ₪ שכוללת את אקו העין</span>. אסור לחייב את האקו בנפרד.</li>
-    <li><span class="rule">פיזיותרפיה: עד 10 יחידות בטופס אחד</span>; כל השאר: יחידה אחת.</li>
-    <li><span class="rule">תביעה שנדחתה בגלל טופס חסר צריכה להישלח שוב</span> כשיש טופס תקף.</li>
-  </ul>
-  <p>בסך הכול: <b>131 חוקים</b> (מחירים, הנחות, חבילות, קודים של קופות, מתי צריך טופס, מגבלות ימים, ו-10 חוקים שמקשרים בין טבלאות), <b>116 טעויות שנשתלו</b>, ו-<b>92 מלכודות</b>: שורות נכונות שנראות שגויות. דוגמה: 58 בדיקות אקו בלי חיוב. הן נראות כמו הכנסה שאבדה, אבל הן חלק מחבילת הקטרקט.</p>
-</section>
-
-<section>
-  <div class="eyebrow">הסוכן</div>
-  <h2>Claude Opus 5.5, משפט הוראות אחד</h2>
-  <p>הסוכן רץ כסוכן Claude Code, עם Python ו-SQL. המשימה שלו: <i>"מצא את טעויות החיוב."</i> הוא קיבל גם את מבנה הפלט: ספר חוקים בצורות קבועות, ורשימת טעויות. הוא סיים תוך <b>3.5 דקות</b> ו-<b>29 צעדים</b>. בדקנו את הלוג: הוא קרא רק את התיקייה שלו.</p>
-</section>
-
-<section>
-  <div class="eyebrow">תוצאות</div>
-  <h2>הוא בנה מחדש כמעט את כל החוזה, בלי אף חוק שגוי</h2>
+  <div class="eyebrow">התוצאה</div>
+  <h2>סוכן כללי חזק פספס 3 מתוך 5 חוקים נסתרים</h2>
   <div class="big">
-    <div class="fact"><b>201 / 208</b><span>בדיקות חוקים שעברו</span></div>
-    <div class="fact"><b>0</b><span>חוקים שגויים</span></div>
-    <div class="fact"><b>80 / 80</b><span>טעויות חיוב שנשתלו ונמצאו</span></div>
+    <div class="fact bad"><b>3 / 5</b><span>חוקים נסתרים שפוספסו</span></div>
+    <div class="fact bad"><b>73</b><span>אירועים תקינים שסומנו כטעות</span></div>
+    <div class="fact ok"><b>88 / 99</b><span>טעויות שתולות שנמצאו</span></div>
   </div>
   <div class="ledger"><table>
-    <thead><tr><th scope="col">סוג חוק</th><th scope="col">נמצא</th><th scope="col"></th></tr></thead>
+    <thead><tr><th scope="col">החוק הנסתר</th><th scope="col">החוק נמצא?</th><th scope="col">טעויות שנמצאו</th><th scope="col">חיובים תקינים שסומנו</th></tr></thead>
     <tbody>
-      <tr><td>המחיר שכל קופה חייבת, לכל שירות וחצי שנה<div class="ex">כולל עליית יולי, ההנחות והחבילה</div></td><td class="num">79 / 79</td><td><div class="bar"><i style="width:100%"></i></div></td></tr>
-      <tr><td>מחירון</td><td class="num">18 / 18</td><td><div class="bar"><i style="width:100%"></i></div></td></tr>
-      <tr><td>הנחות לכל קופה</td><td class="num">10 / 10</td><td><div class="bar"><i style="width:100%"></i></div></td></tr>
-      <tr><td>חבילת קטרקט</td><td class="num">8 / 8</td><td><div class="bar"><i style="width:100%"></i></div></td></tr>
-      <tr><td>קוד הקופה לכל שירות</td><td class="num">40 / 40</td><td><div class="bar"><i style="width:100%"></i></div></td></tr>
-      <tr><td>מתי צריך טופס 17, ומקסימום יחידות</td><td class="num">40 / 40</td><td><div class="bar"><i style="width:100%"></i></div></td></tr>
-      <tr><td>מגבלות ימים<div class="ex">פספס: טופס תקף 90 יום; תביעה נשלחת 3–20 יום אחרי השירות</div></td><td class="num">1 / 3</td><td><div class="bar"><i class="part" style="width:33%"></i></div></td></tr>
-      <tr><td>חוקים שמקשרים בין טבלאות<div class="ex">את 5 האחרים הוא בדק ברשימת הטעויות, אבל לא כתב כחוקים</div></td><td class="num">5 / 10</td><td><div class="bar"><i class="part" style="width:50%"></i></div></td></tr>
+      <tr><td>כללית: MRI ברך בהנחה של 10% מהבדיקה ה-9 בכל רבעון<div class="ex">הסוכן הבין את זה כהנחה שמתחילה ב-1 בנובמבר.</div></td><td><span class="tag no">לא</span></td><td class="num">0 / 4</td><td class="num">7 / 15</td></tr>
+      <tr><td>לאומית משלמת 15% יותר בשישי ובשבת<div class="ex">הסוכן קבע שכל חיוב של סוף שבוע גבוה מדי.</div></td><td><span class="tag no">לא</span></td><td class="num">0 / 5</td><td class="num">21 / 21</td></tr>
+      <tr><td>מכבי משלמת עד 14 יום אחרי שטופס 17 פג<div class="ex">הסוכן השתמש בחלון תאריכים קשיח. הוא מצא את 4 הטעויות רק כי סימן כל חיוב מאוחר.</div></td><td><span class="tag no">לא</span></td><td class="num">4 / 4</td><td class="num">15 / 15</td></tr>
+      <tr><td>כללית: ניתוח קטרקט עולה 6,900 בחיפה ובראשון</td><td><span class="tag yes">כן</span></td><td class="num">2 / 2</td><td class="num">0 / 9</td></tr>
+      <tr><td>גסטרוסקופיה באותו יום עם קולונוסקופיה משולמת ב-50%</td><td><span class="tag yes">כן</span></td><td class="num">4 / 4</td><td class="num">0 / 32</td></tr>
     </tbody>
   </table></div>
-  <p>כשהחוקים היו בידיו, הוא מצא כל טעות שנשתלה: שירותים שלא חויבו, חיוב חסר אחרי עליית יולי, קיצוצים שגויים של הקופה, טפסים שפג תוקפם או מאתר אחר, יחידות מעל האישור, גבייה שנכשלה, תשלום כפול, קוד יקר מדי, תביעות בלי שירות, ואקו שחויב בתוך חבילת קטרקט. הוא גם מצא את הקופה האיטית (36 מתוך 36 תשלומים מאוחרים). הוא לא נפל במלכודת האקו (0 מתוך 54) ולא במלכודת השליחה החוזרת (0 מתוך 4).</p>
-
   <div class="note">
-    <b>איפה הוא טעה</b>
-    <p>הוא סימן עוד 30 חיובים כטעויות. בחיובים האלה בית החולים חייב מחיר מחירון מלא, והקופה שילמה את המחיר אחרי ההנחה, עם קוד סיבה D-CONTRACT. הסוכן צדק שהתביעה לא כללה את ההנחה. הוא גם כתב שאף אחד לא הפסיד כסף. במפתח התשובות שלנו אלה חיובים תקינים. האם הם טעויות זו החלטת מדיניות, והנתונים לא יכולים להכריע.</p>
+    <b>למה זה חשוב</b>
+    <p>כל חוק שפוספס עלה פעמיים. הסוכן פספס טעויות אמיתיות (9 חיובים בחוקי המדרגה וסוף השבוע). הוא גם שלח לצוות 43 חיובים תקינים כטעויות. עוד 30 באו מהנחה של כללית שהוא לא הבין. ביחד 73 התראות שווא, וכל אחת היא זמן בדיקה ופגיעה באמון.</p>
   </div>
-
-  <p class="muted">להשוואה: שיטה פשוטה, שלוקחת את הערך הנפוץ ביותר לכל קופה ושירות, מקבלת 153 / 208 עם 22 חוקים שגויים. היא רואה את המחיר של כל קופה, אבל מפספסת את עליית יולי, את כל ההנחות ואת החבילה. חוק מחיר שגוי גורם לחיובים נכונים להיראות שגויים.</p>
 </section>
 
 <section>
-  <div class="eyebrow">מה זה אומר</div>
-  <h2>קודם החוקים, הטעויות באות אחריהם</h2>
+  <div class="eyebrow">הדפוס</div>
+  <h2>הוא מוצא חוקים שרואים במחיר. הוא מפספס חוקים שתלויים בהקשר.</h2>
   <ul>
-    <li>כשהסוכן הבין את החוקים, מציאת הטעויות הייתה החלק הקל. כל הטעויות שנשתלו נמצאו.</li>
-    <li>החוקים נבנו רק מהתנהגות הנתונים: שינוי מחיר בתאריך, הנחה שמופיעה רק בתשלומים, חבילה שכתובה פעם אחת בהערה בעברית.</li>
-    <li>הסוכן לא יצר אף חוק שגוי. זה חשוב יותר מכיסוי, כי חוק שגוי הופך חיובים טובים להתראות שווא.</li>
-    <li>הפער שנשאר הוא שיקול דעת, לא נתונים: אילו חריגות בית החולים רוצה לראות.</li>
+    <li><b>נמצאו:</b> חוקים שנראים כמחיר אחר בחלק מהחיובים: מחיר לפי אתר, חצי מחיר באותו יום.</li>
+    <li><b>פוספסו:</b> חוקים שתלויים במשהו שהחיוב לא מראה: מקום הבדיקה ברבעון, היום בשבוע, תקופת חסד.</li>
+    <li>כשהוא לא הכיר חוק, הוא השלים את החסר בניחוש. ניחוש שגוי נראה בטוח בדיוק כמו ניחוש נכון.</li>
   </ul>
 </section>
 
 <section>
-  <div class="eyebrow">מגבלות הניסוי</div>
+  <div class="eyebrow">מה אנחנו מציעים</div>
+  <div class="offer">
+    <h2>סוכן לחילוץ חוקי החיוב שלכם</h2>
+    <p>קודם חוקים, אחר כך טעויות. הסוכן עובד על הנתונים שלכם ומחזיר את ספר החוקים שמאחורי החיוב:</p>
+    <ul>
+      <li>הוא מחפש חוקים שמסתתרים בהקשר: ספירות, תאריכים, ימים בשבוע, אתרים, תקופות חסד.</li>
+      <li>הוא כותב כל חוק במילים פשוטות, עם החיובים שתומכים בו, כדי שהצוות שלכם יוכל לבדוק.</li>
+      <li>מציאת הטעויות רצה אחר כך מול ספר החוקים הבדוק, לא מול ניחושים.</li>
+    </ul>
+    <p><b>הצעד הבא:</b> פיילוט על שנה אחת של נתוני החיוב שלכם.</p>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">על המבחן</div>
   <ul class="muted">
-    <li>ריצה אחת, על מאגר סינתטי אחד. החוקים נקיים: מחירון אחד, מעט חריגים, שינוי חוזה אחד בלבד באמצע השנה.</li>
-    <li>בנתונים אמיתיים יש הרבה יותר שירותים, גרסאות חוזה חופפות, תיקונים ידניים וטקסט חופשי. הניסוי הבא: מאגר קשה יותר, שנבנה באותה דרך.</li>
-    <li>הסוכן ידע אילו צורות יכולות להיות לחוק. זה רמז שגם מערכת אמיתית תיתן.</li>
+    <li>נתונים סינתטיים: שנה אחת, ארבע קופות, כ-1,000 שירותים עם תביעות, טופסי 17 ותשלומים. החוזים ומפתח התשובות לא נמסרו לסוכן.</li>
+    <li>הסוכן: Claude Opus 5.5 עם סביבת Python ו-SQL. הוא רץ 4 דקות. היומן שלו מראה שקרא רק את התיקייה שלו.</li>
+    <li>ריצה אחת על סט נתונים אחד.</li>
   </ul>
 </section>
 
-<footer>נתונים סינתטיים בלבד; אין כאן רשומות אמיתיות של מטופלים, בתי חולים או קופות.</footer>
+<footer>נתונים סינתטיים בלבד; אין כאן רשומות אמיתיות של מטופלים, בית חולים או קופות.</footer>
 </main>
 </body>
 </html>
